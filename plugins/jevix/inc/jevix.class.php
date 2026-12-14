@@ -1200,7 +1200,11 @@ class Jevix
 		}
 
 		if (isset($tagRules[self::TR_TAG_CHILD])) {
-			if (!isset($tagRules[self::TR_TAG_PARENT][$parentTag])) return $content;
+			// $parentTag is null for top-level tags. PHP 8.5 deprecates null as an
+			// array key, so cast it to string: (string) null is '', and isset($a[''])
+			// behaves the same way as isset($a[null]).
+			$parentKey = (string) $parentTag;
+			if (!isset($tagRules[self::TR_TAG_PARENT][$parentKey])) return $content;
 		}
 
 		// ------- Check Style params --------------- // 
