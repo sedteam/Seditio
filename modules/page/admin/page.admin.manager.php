@@ -8,7 +8,7 @@ https://seditio.org
 [BEGIN_SED]
 File=modules/page/admin/page.admin.manager.php
 Version=186
-Updated=2026-oct-05
+Updated=2026-dec-17
 Type=Module.admin
 Author=Seditio Team
 Description=Page manager
@@ -67,6 +67,7 @@ if ($a == 'delete') {
 		/* ===== */
 
 		sed_log("Deleted page #" . $id, 'adm');
+		sed_page_clear_menu_cache();
 		sed_redirect(sed_url("admin", "m=page&s=manager&c=" . $row['page_cat'], "", true), false, ['msg' => '302']);
 		exit;
 	}
