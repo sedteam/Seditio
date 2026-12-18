@@ -211,11 +211,11 @@
             });
         }
 
-        // Comments spoiler with custom skin classes
+        // Comments spoiler with custom skin classes (bind only .spoiler-jump so comment links work when showcommentsonpage=0)
         if (typeof sedjs !== 'undefined' && typeof sedjs.spoiler === 'function') {
             sedjs.spoiler({
                 container: 'spoiler-container',
-                title: 'spoiler-jump, .comments-box-title',
+                title: 'spoiler-jump',
                 content: 'spoiler-body'
             });
         }

@@ -8,7 +8,7 @@ https://seditio.org
 [BEGIN_SED]
 File=system/functions.php
 Version=186
-Updated=2026-oct-23
+Updated=2026-dec-18
 Type=Core
 Author=Seditio Team
 Description=Functions
@@ -3966,46 +3966,53 @@ function sed_tree_flat_from_parent($rows, $id_key, $parent_key, $root = 0, $sort
 function sed_tree_flat_from_dotpath($rows, $path_key)
 {
 	$children = array();
-	$by_path = array();
+	$items = array();
+	$path_exists = array();
 
-	foreach ($rows as $row) {
+	foreach ($rows as $idx => $row) {
 		if (!is_array($row) || !isset($row[$path_key])) {
 			continue;
 		}
-		$path = $row[$path_key];
-		$by_path[$path] = $row;
+		$path = (string)$row[$path_key];
+		$items[$idx] = $row;
+		$path_exists[$path] = true;
+	}
+
+	foreach ($items as $idx => $row) {
+		$path = (string)$row[$path_key];
 		$last_dot = mb_strrpos($path, '.');
-		if ($last_dot > 0) {
-			$parent = mb_substr($path, 0, $last_dot);
-		} else {
+		$parent = ($last_dot !== false && $last_dot > 0) ? mb_substr($path, 0, $last_dot) : '';
+		if ($parent !== '' && !isset($path_exists[$parent])) {
 			$parent = '';
 		}
 		if (!isset($children[$parent])) {
 			$children[$parent] = array();
 		}
-		$children[$parent][] = $path;
+		$children[$parent][] = $idx;
 	}
 
 	$result = array();
-	$walk = function ($parent_path, $depth, $prefix_continues) use (&$walk, &$children, &$by_path, &$result) {
+	$visited_child_paths = array();
+	$walk = function ($parent_path, $depth, $prefix_continues) use (&$walk, &$children, &$items, &$visited_child_paths, &$result, $path_key) {
 		if (!isset($children[$parent_path])) {
 			return;
 		}
-		$paths = $children[$parent_path];
-		$count = count($paths);
-		foreach ($paths as $i => $path) {
-			if (!isset($by_path[$path])) {
-				continue;
-			}
+		$idxs = $children[$parent_path];
+		$count = count($idxs);
+		foreach ($idxs as $i => $idx) {
+			$item = $items[$idx];
+			$path = (string)$item[$path_key];
 			$is_last = ($i === $count - 1);
-			$item = $by_path[$path];
 			$item['depth'] = $depth;
 			$item['is_last'] = $is_last;
 			$item['prefix_continues'] = $prefix_continues;
 			$result[] = $item;
-			$child_prefix = $prefix_continues;
-			$child_prefix[] = !$is_last;
-			$walk($path, $depth + 1, $child_prefix);
+			if ($path !== '' && !isset($visited_child_paths[$path])) {
+				$visited_child_paths[$path] = true;
+				$child_prefix = $prefix_continues;
+				$child_prefix[] = !$is_last;
+				$walk($path, $depth + 1, $child_prefix);
+			}
 		}
 	};
 
